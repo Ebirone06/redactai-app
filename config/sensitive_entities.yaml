@@ -1,0 +1,2020 @@
+version: 1.0.0
+defaults:
+  enabled: true
+  min_confidence: 0.55
+  redaction_action: permanent_remove
+categories:
+  PII: Personally Identifiable Information
+  PHI: Protected Health Information
+  FIN: Financial Information
+  PCI: Payment Card Information
+  GOV: Government Identifiers
+  AUTH: Authentication Information
+  BIO: Biometric Information
+  GEN: Genetic Information
+  IP: Intellectual Property
+  CBI: Confidential Business Information
+  LEG: Legal Information
+  EDU: Educational Information
+  LOC: Geolocation Information
+  NET: Network Information
+  COM: Private Communications
+  SPI: Sensitive Personal Information
+  CHD: Children's Data
+  CLS: Classified Information
+  META: Document Metadata
+profiles:
+  healthcare_medical:
+    name: Healthcare & Medical
+    categories:
+    - PHI
+    - GEN
+    - BIO
+    - SPI
+    - PII
+    - META
+    - BIO
+    - SPI
+  banking_finance:
+    name: Banking & Finance
+    categories:
+    - FIN
+    - PCI
+    - AUTH
+    - PII
+    - META
+    - BIO
+    - SPI
+  technology_software:
+    name: Technology & Software
+    categories:
+    - AUTH
+    - NET
+    - IP
+    - PII
+    - META
+    - BIO
+    - SPI
+  legal_judiciary:
+    name: Legal & Judiciary
+    categories:
+    - LEG
+    - CHD
+    - COM
+    - PII
+    - META
+    - BIO
+    - SPI
+  government_public:
+    name: Government & Public Administration
+    categories:
+    - GOV
+    - CLS
+    - SPI
+    - PII
+    - META
+    - BIO
+    - SPI
+  corporate_business:
+    name: Corporate & Business
+    categories:
+    - CBI
+    - IP
+    - FIN
+    - PII
+    - META
+    - BIO
+    - SPI
+  human_resources:
+    name: Human Resources & Recruitment
+    categories:
+    - SPI
+    - PHI
+    - BIO
+    - FIN
+    - PII
+    - META
+    - BIO
+    - SPI
+  education_academic:
+    name: Education & Academic
+    categories:
+    - EDU
+    - CHD
+    - PII
+    - META
+    - BIO
+    - SPI
+  insurance:
+    name: Insurance
+    categories:
+    - FIN
+    - PHI
+    - SPI
+    - PII
+    - META
+    - BIO
+    - SPI
+  defence_security:
+    name: Defence & National Security
+    categories:
+    - CLS
+    - NET
+    - PII
+    - META
+    - BIO
+    - SPI
+  research_pharmaceuticals:
+    name: Research & Pharmaceuticals
+    categories:
+    - GEN
+    - IP
+    - PHI
+    - PII
+    - META
+    - BIO
+    - SPI
+  retail_ecommerce:
+    name: Retail & E-commerce
+    categories:
+    - PCI
+    - CBI
+    - FIN
+    - PII
+    - META
+    - BIO
+    - SPI
+  real_estate_construction:
+    name: Real Estate & Construction
+    categories:
+    - FIN
+    - LEG
+    - IP
+    - PII
+    - META
+    - BIO
+    - SPI
+  telecommunications:
+    name: Telecommunications
+    categories:
+    - NET
+    - LOC
+    - COM
+    - PII
+    - META
+    - BIO
+    - SPI
+  manufacturing_industrial:
+    name: Manufacturing & Industrial
+    categories:
+    - IP
+    - CBI
+    - AUTH
+    - PII
+    - META
+    - BIO
+    - SPI
+  travel_hospitality:
+    name: Travel & Hospitality
+    categories:
+    - GOV
+    - PCI
+    - LOC
+    - PII
+    - META
+    - BIO
+    - SPI
+  biometrics_identity:
+    name: Biometrics & Identity Verification
+    categories:
+    - BIO
+    - GOV
+    - GEN
+    - PII
+    - META
+    - BIO
+    - SPI
+  media_journalism:
+    name: Media & Journalism
+    categories:
+    - COM
+    - CHD
+    - SPI
+    - PII
+    - META
+    - BIO
+    - SPI
+supported_languages:
+  context:
+  - en
+  ner:
+  - en
+  ocr:
+  - eng
+entities:
+  PERSON_NAME:
+    display_name: Personal name
+    description: Personal name identified by document labels or keywords.
+    category: PII
+    risk_level: L2
+    methods:
+    - context
+    - ner
+    languages:
+    - en
+    labels:
+    - full name
+    - first name
+    - middle name
+    - last name
+    - given name
+    - surname
+    - name
+    ner:
+    - PERSON
+    legacy: true
+  DATE_OF_BIRTH:
+    display_name: Date of birth
+    description: Date of birth identified by document labels or keywords.
+    category: PII
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - date of birth
+    - dob
+    - birth date
+  AGE:
+    display_name: Age
+    description: Age identified by document labels or keywords.
+    category: PII
+    risk_level: L2
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - age
+  GENDER:
+    display_name: Gender
+    description: Gender identified by document labels or keywords.
+    category: PII
+    risk_level: L2
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - gender
+    - sex
+  ADDRESS:
+    display_name: Residential or contact address
+    description: Residential or contact address identified by document labels or keywords.
+    category: PII
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - address
+    - residential address
+    - home address
+    - student address
+    - customer address
+    - billing address
+    - shipping address
+  POSTAL_CODE:
+    display_name: Postal code
+    description: Postal code identified by document labels or keywords.
+    category: PII
+    risk_level: L2
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - postal code
+    - zip code
+    - postcode
+    - pin code
+  NATIONALITY:
+    display_name: Nationality
+    description: Nationality identified by document labels or keywords.
+    category: PII
+    risk_level: L2
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - nationality
+    - citizenship
+  MARITAL_STATUS:
+    display_name: Marital status
+    description: Marital status identified by document labels or keywords.
+    category: PII
+    risk_level: L2
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - marital status
+  RELIGION:
+    display_name: Religion
+    description: Religion identified by document labels or keywords.
+    category: SPI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - religion
+    - religious affiliation
+  ETHNICITY:
+    display_name: Race or ethnicity
+    description: Race or ethnicity identified by document labels or keywords.
+    category: SPI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - race
+    - ethnicity
+    - racial origin
+    - ethnic origin
+  ORIENTATION:
+    display_name: Sexual orientation
+    description: Sexual orientation identified by document labels or keywords.
+    category: SPI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - sexual orientation
+  POLITICAL_AFFILIATION:
+    display_name: Political affiliation
+    description: Political affiliation identified by document labels or keywords.
+    category: SPI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - political affiliation
+    - political party membership
+  SOCIAL_HANDLE:
+    display_name: Social media identifier
+    description: Social media identifier identified by document labels or keywords.
+    category: PII
+    risk_level: L2
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - social media
+    - social handle
+    - instagram
+    - twitter handle
+  PERSONAL_ID:
+    display_name: Personal identification number
+    description: Personal identification number identified by document labels or keywords.
+    category: PII
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - personal identification number
+    - personal id
+  PHOTO_REFERENCE:
+    display_name: Photograph reference
+    description: Photograph reference identified by document labels or keywords.
+    category: BIO
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - photo
+    - photograph
+    - patient photo
+    - patient photograph
+    - facial image
+    - identity card photograph
+    - confidential photograph
+    review_required: true
+  SIGNATURE_REFERENCE:
+    display_name: Signature reference
+    description: Signature reference identified by document labels or keywords.
+    category: BIO
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - signature
+    - handwritten signature
+    - legal signature
+    review_required: true
+  PATIENT_NAME:
+    display_name: Patient name
+    description: Patient name identified by document labels or keywords.
+    category: PHI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - patient name
+    - patient
+  PATIENT_ID:
+    display_name: Patient identifier
+    description: Patient identifier identified by document labels or keywords.
+    category: PHI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - patient id
+    - patient number
+  MRN:
+    display_name: Medical record number
+    description: Medical record number identified by document labels or keywords.
+    category: PHI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - mrn
+    - medical record number
+    - medical record no
+  PATIENT_DEMOGRAPHICS:
+    display_name: Patient demographics
+    description: Patient demographics identified by document labels or keywords.
+    category: PHI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - patient demographics
+    - patient demographic information
+  DIAGNOSIS:
+    display_name: Diagnosis or disease history
+    description: Diagnosis or disease history identified by document labels or keywords.
+    category: PHI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - diagnosis
+    - medical diagnosis
+    - disease history
+    - past medical history
+    - medical history
+    - employee medical information
+  MEDICATION:
+    display_name: Prescription or medication
+    description: Prescription or medication identified by document labels or keywords.
+    category: PHI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - prescription
+    - prescribed medication
+    - medication
+    - medications
+  LAB_REPORT:
+    display_name: Laboratory or pathology result
+    description: Laboratory or pathology result identified by document labels or keywords.
+    category: PHI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - lab result
+    - lab report
+    - laboratory report
+    - laboratory results
+    - pathology report
+  RADIOLOGY:
+    display_name: Radiology information
+    description: Radiology information identified by document labels or keywords.
+    category: PHI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - radiology
+    - radiology report
+    - imaging results
+    - imaging findings
+  DICOM_ID:
+    display_name: DICOM identifier
+    description: DICOM identifier identified by document labels or keywords.
+    category: PHI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - dicom uid
+    - dicom id
+    - study instance uid
+    - series instance uid
+    - sop instance uid
+  MENTAL_HEALTH:
+    display_name: Mental health information
+    description: Mental health information identified by document labels or keywords.
+    category: PHI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - mental health
+    - psychiatric history
+    - therapy notes
+  HEALTH_INSURANCE:
+    display_name: Health insurance details
+    description: Health insurance details identified by document labels or keywords.
+    category: PHI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - health insurance
+    - medical insurance
+    - medical insurance records
+    - health plan member id
+  TREATMENT:
+    display_name: Treatment or surgery history
+    description: Treatment or surgery history identified by document labels or keywords.
+    category: PHI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - treatment history
+    - treatment plan
+    - surgical history
+    - surgery
+    - procedure history
+  PROVIDER_ID:
+    display_name: Doctor or hospital identifier
+    description: Doctor or hospital identifier identified by document labels or keywords.
+    category: PHI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - doctor identifier
+    - doctor id
+    - provider id
+    - physician id
+    - hospital id
+    - hospital identifier
+    - npi
+  BANK_ACCOUNT:
+    display_name: Bank account number
+    description: Bank account number identified by document labels or keywords.
+    category: FIN
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - bank account
+    - bank account number
+    - account number
+    - account no
+    - a/c no
+  ACCOUNT_ACTIVITY:
+    display_name: Account balance or statement
+    description: Account balance or statement identified by document labels or keywords.
+    category: FIN
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - account balance
+    - available balance
+    - closing balance
+    - bank statement
+    - investment portfolio
+  LOAN:
+    display_name: Loan or mortgage details
+    description: Loan or mortgage details identified by document labels or keywords.
+    category: FIN
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - loan
+    - loan details
+    - loan number
+    - mortgage
+    - mortgage details
+  COMPENSATION:
+    display_name: Salary or income
+    description: Salary or income identified by document labels or keywords.
+    category: FIN
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - salary
+    - income
+    - annual income
+    - annual salary
+    - net pay
+    - gross pay
+    - payroll
+    - compensation
+  TRANSACTION_ID:
+    display_name: Transaction reference
+    description: Transaction reference identified by document labels or keywords.
+    category: FIN
+    risk_level: L2
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - transaction id
+    - transaction reference
+    - utr
+    - payment reference
+  TAX_ID:
+    display_name: Tax identification number
+    description: Tax identification number identified by document labels or keywords.
+    category: GOV
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - tax id
+    - tax identification number
+    - tin
+    - taxpayer identification number
+  WALLET:
+    display_name: Cryptocurrency wallet address
+    description: Cryptocurrency wallet address identified by document labels or keywords.
+    category: FIN
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - wallet address
+    - crypto wallet
+    - cryptocurrency wallet address
+  RECOVERY_PHRASE:
+    display_name: Cryptocurrency recovery phrase
+    description: Cryptocurrency recovery phrase identified by document labels or keywords.
+    category: AUTH
+    risk_level: L4
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - recovery phrase
+    - seed phrase
+    - mnemonic phrase
+    - wallet recovery phrase
+  PRIVATE_KEY_VALUE:
+    display_name: Private key or encryption key value
+    description: Private key or encryption key value identified by document labels or keywords.
+    category: AUTH
+    risk_level: L4
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - private key
+    - crypto private key
+    - cryptocurrency private key
+    - encryption key
+    - secret key
+  PAYMENT_INFO:
+    display_name: Payment details
+    description: Payment details identified by document labels or keywords.
+    category: PCI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - payment information
+    - payment details
+    - payment method
+  CVV:
+    display_name: Card security code
+    description: Card security code identified by document labels or keywords.
+    category: PCI
+    risk_level: L4
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - cvv
+    - cvc
+    - cvv2
+    - cvc2
+    - card security code
+  PIN_OTP:
+    display_name: PIN or one-time code
+    description: PIN or one-time code identified by document labels or keywords.
+    category: AUTH
+    risk_level: L4
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - pin
+    - otp
+    - one-time password
+    - one-time code
+    - verification code
+  API_KEY:
+    display_name: API key or client secret
+    description: API key or client secret identified by document labels or keywords.
+    category: AUTH
+    risk_level: L4
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - api key
+    - api_key
+    - apikey
+    - client secret
+    - client_secret
+  TOKEN:
+    display_name: Access or refresh token
+    description: Access or refresh token identified by document labels or keywords.
+    category: AUTH
+    risk_level: L4
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - access token
+    - refresh token
+    - access_token
+    - refresh_token
+    - auth token
+    - authorization
+  PASSWORD:
+    display_name: Password or credential
+    description: Password or credential identified by document labels or keywords.
+    category: AUTH
+    risk_level: L4
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - password
+    - passwd
+    - pwd
+    - db_password
+    - credentials
+    - username
+    - user login
+    - industrial system credentials
+  INTERNAL_HOST:
+    display_name: Internal hostname or URL
+    description: Internal hostname or URL identified by document labels or keywords.
+    category: NET
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - internal url
+    - internal hostname
+    - hostname
+    - internal host
+    - intranet url
+  INFRASTRUCTURE:
+    display_name: Infrastructure or architecture details
+    description: Infrastructure or architecture details identified by document labels or keywords.
+    category: NET
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - cloud infrastructure
+    - network infrastructure
+    - system architecture
+    - network topology
+    - internal network
+  SOURCE_CODE:
+    display_name: Source code or algorithm reference
+    description: Source code or algorithm reference identified by document labels or keywords.
+    category: IP
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - source code
+    - proprietary algorithm
+    - algorithm
+    - configuration file
+    - confidential configuration
+    - unreleased specification
+    - unreleased product specification
+    review_required: true
+  CERTIFICATE:
+    display_name: Private certificate or secret reference
+    description: Private certificate or secret reference identified by document labels or keywords.
+    category: AUTH
+    risk_level: L4
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - private certificate
+    - certificate secret
+    - certificate password
+  CASE_ID:
+    display_name: Legal case reference
+    description: Legal case reference identified by document labels or keywords.
+    category: LEG
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - case number
+    - case reference
+    - case id
+    - docket number
+    review_required: true
+  LEGAL_IDENTITY:
+    display_name: Witness, victim or client identity
+    description: Witness, victim or client identity identified by document labels or keywords.
+    category: LEG
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - witness name
+    - witness identity
+    - victim name
+    - victim identity
+    - client name
+    - client identity
+    review_required: true
+  MINOR_IDENTITY:
+    display_name: Child or minor records
+    description: Child or minor records identified by document labels or keywords.
+    category: CHD
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - minor name
+    - minor identity
+    - child name
+    - child information
+    - minor information
+    - juvenile record
+  PRIVILEGED_CONTENT:
+    display_name: Privileged or sealed legal material
+    description: Privileged or sealed legal material identified by document labels or keywords.
+    category: LEG
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - attorney-client privileged
+    - privileged communications
+    - sealed court record
+    - court-sealed information
+    - confidential case information
+    - confidential legal agreement
+    - confidential evidence
+    - confidential agreement
+    review_required: true
+  LEGAL_RECORD:
+    display_name: Criminal or investigation records
+    description: Criminal or investigation records identified by document labels or keywords.
+    category: LEG
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - criminal record
+    - investigation report
+    - confidential evidence
+    - legal evidence
+    review_required: true
+  SETTLEMENT:
+    display_name: Settlement amount
+    description: Settlement amount identified by document labels or keywords.
+    category: FIN
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - settlement amount
+    - claim settlement amount
+  PASSPORT:
+    display_name: Passport number
+    description: Passport number identified by document labels or keywords.
+    category: GOV
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - passport number
+    - passport no
+    - passport id
+  VOTER_DRIVING_ID:
+    display_name: Voter or driving licence identifier
+    description: Voter or driving licence identifier identified by document labels or keywords.
+    category: GOV
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - voter id
+    - voter identification number
+    - driving licence number
+    - driving license number
+    - driver license number
+    - driver licence number
+  NATIONAL_ID:
+    display_name: National or government employee identifier
+    description: National or government employee identifier identified by document labels or keywords.
+    category: GOV
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - national id
+    - national identification number
+    - government employee id
+    - government employee identifier
+  IMMIGRATION:
+    display_name: Immigration or residence identifiers
+    description: Immigration or residence identifiers identified by document labels or keywords.
+    category: GOV
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - immigration information
+    - immigration file number
+    - visa number
+    - visa details
+    - residence permit number
+  GOV_POLICY:
+    display_name: Confidential policy or restricted communication
+    description: Confidential policy or restricted communication identified by document labels or keywords.
+    category: CLS
+    risk_level: L4
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - confidential policy
+    - confidential policy document
+    - restricted government communications
+    review_required: true
+  CITIZEN_RECORD:
+    display_name: Citizen demographic records
+    description: Citizen demographic records identified by document labels or keywords.
+    category: SPI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - citizen demographic record
+    - citizen demographics
+  TRADE_SECRET:
+    display_name: Trade secrets or proprietary processes
+    description: Trade secrets or proprietary processes identified by document labels or keywords.
+    category: IP
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - trade secret
+    - proprietary manufacturing process
+    - proprietary production information
+    - manufacturing process
+    - product formulation
+    review_required: true
+  BUSINESS_STRATEGY:
+    display_name: Confidential strategy or merger information
+    description: Confidential strategy or merger information identified by document labels or keywords.
+    category: CBI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - confidential business strategy
+    - business strategy
+    - merger and acquisition
+    - mergers and acquisitions
+    - acquisition target
+    review_required: true
+  BUSINESS_FINANCIALS:
+    display_name: Unpublished commercial or financial figures
+    description: Unpublished commercial or financial figures identified by document labels or keywords.
+    category: CBI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - revenue
+    - profit
+    - unpublished financial report
+    - production cost
+    - production costs
+    - market research report
+    review_required: true
+  CLIENT_VENDOR_LIST:
+    display_name: Client or vendor list
+    description: Client or vendor list identified by document labels or keywords.
+    category: CBI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - client list
+    - vendor list
+    - customer list
+    review_required: true
+  COMMERCIAL_CONTRACT:
+    display_name: Pricing or contract details
+    description: Pricing or contract details identified by document labels or keywords.
+    category: CBI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - pricing agreement
+    - supplier pricing
+    - supplier contract
+    - confidential business contract
+    - confidential construction contract
+    - non-disclosure agreement
+    - nda
+    review_required: true
+  BOARD_RECORD:
+    display_name: Board and internal records
+    description: Board and internal records identified by document labels or keywords.
+    category: CBI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - board meeting minutes
+    - board minutes
+    - internal communications
+    review_required: true
+  EMPLOYEE_NAME:
+    display_name: Employee name
+    description: Employee name identified by document labels or keywords.
+    category: PII
+    risk_level: L2
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - human_resources
+    labels:
+    - employee name
+    - staff name
+  EMPLOYEE_ID:
+    display_name: Employee identifier
+    description: Employee identifier identified by document labels or keywords.
+    category: SPI
+    risk_level: L2
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - human_resources
+    labels:
+    - employee id
+    - employee number
+    - staff id
+    - personnel id
+  HR_RECORD:
+    display_name: Recruitment or employment records
+    description: Recruitment or employment records identified by document labels or keywords.
+    category: SPI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - human_resources
+    labels:
+    - employee personal information
+    - resume
+    - curriculum vitae
+    - cv
+    - performance evaluation
+    - background verification report
+    - employment contract
+    - disciplinary record
+    - biometric attendance
+    - provident fund id
+    - provident fund number
+    - emergency contact
+  STUDENT_NAME:
+    display_name: Student or parent identity
+    description: Student or parent identity identified by document labels or keywords.
+    category: EDU
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - student name
+    - parent name
+    - guardian name
+    - parent information
+    - guardian information
+  STUDENT_ID:
+    display_name: Student registration or roll number
+    description: Student registration or roll number identified by document labels or keywords.
+    category: EDU
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - student registration number
+    - registration number
+    - student id
+    - roll number
+    - admission number
+  EDUCATION_RECORD:
+    display_name: Academic records or unpublished exams
+    description: Academic records or unpublished exams identified by document labels or keywords.
+    category: EDU
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - exam result
+    - examination results
+    - academic transcript
+    - transcript
+    - grades
+    - scholarship
+    - student disciplinary record
+    - unpublished examination paper
+    - student disability
+  POLICY_CLAIM_ID:
+    display_name: Insurance policy or claim ID
+    description: Insurance policy or claim ID identified by document labels or keywords.
+    category: FIN
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - insurance
+    labels:
+    - insurance policy number
+    - policy number
+    - claim id
+    - claim number
+    - claim identification number
+  INSURANCE_PERSON:
+    display_name: Policyholder or beneficiary
+    description: Policyholder or beneficiary identified by document labels or keywords.
+    category: PII
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - insurance
+    labels:
+    - policyholder name
+    - policyholder
+    - beneficiary name
+    - beneficiary
+  INSURANCE_RECORD:
+    display_name: Insurance and underwriting records
+    description: Insurance and underwriting records identified by document labels or keywords.
+    category: FIN
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - insurance
+    labels:
+    - accident report
+    - underwriting report
+    - risk assessment
+    - insurance investigation
+    - premium
+    - premium amount
+  DEFENCE_RECORD:
+    display_name: Defence or intelligence material
+    description: Defence or intelligence material identified by document labels or keywords.
+    category: CLS
+    risk_level: L4
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - defence_security
+    labels:
+    - military personnel
+    - operational document
+    - intelligence report
+    - restricted facility
+    - equipment specification
+    - security clearance
+    - military personnel identity
+    review_required: true
+  TRIAL_PARTICIPANT:
+    display_name: Research or trial participant
+    description: Research or trial participant identified by document labels or keywords.
+    category: PHI
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - research_pharmaceuticals
+    labels:
+    - trial participant
+    - participant name
+    - participant id
+    - subject id
+    - research participant identifier
+  RESEARCH_RECORD:
+    display_name: Confidential research or pharmaceutical information
+    description: Confidential research or pharmaceutical information identified by document labels or keywords.
+    category: IP
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - research_pharmaceuticals
+    labels:
+    - unpublished research findings
+    - drug formulation
+    - confidential patent
+    - experimental data
+    - clinical trial results
+    - research funding agreement
+    - confidential laboratory information
+    review_required: true
+  DNA_PROFILE:
+    display_name: Genetic or genomic information
+    description: Genetic or genomic information identified by document labels or keywords.
+    category: GEN
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - dna profile
+    - dna information
+    - genetic information
+    - genomic information
+    - genome profile
+    - genetic test result
+    review_required: true
+  CUSTOMER:
+    display_name: Customer identity or contact details
+    description: Customer identity or contact details identified by document labels or keywords.
+    category: PII
+    risk_level: L2
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - retail_ecommerce
+    labels:
+    - customer name
+    - customer id
+    - customer identifier
+    - customer contact information
+  ORDER_LOYALTY:
+    display_name: Orders or loyalty records
+    description: Orders or loyalty records identified by document labels or keywords.
+    category: CBI
+    risk_level: L2
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - retail_ecommerce
+    labels:
+    - order id
+    - order number
+    - order identification number
+    - loyalty number
+    - loyalty membership number
+    - purchase history
+    - customer behavioural data
+    - customer behavioral data
+    review_required: true
+  PROPERTY_ID:
+    display_name: Property or land registration
+    description: Property or land registration identified by document labels or keywords.
+    category: LEG
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - real_estate_construction
+    labels:
+    - property registration number
+    - property registration
+    - land registration number
+    - land ownership
+    - property owner
+    - owner name
+    review_required: true
+  PROPERTY_RECORD:
+    display_name: Valuation, rent or property transfer
+    description: Valuation, rent or property transfer identified by document labels or keywords.
+    category: FIN
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - real_estate_construction
+    labels:
+    - property valuation
+    - property valuation report
+    - tenant name
+    - tenant information
+    - rental agreement
+    - property transaction amount
+  BUILDING_PLANS:
+    display_name: Confidential building plans
+    description: Confidential building plans identified by document labels or keywords.
+    category: IP
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - real_estate_construction
+    labels:
+    - building plans
+    - building plan
+    - architectural plan
+    - confidential building plans
+    review_required: true
+  SUBSCRIBER:
+    display_name: Subscriber identity
+    description: Subscriber identity identified by document labels or keywords.
+    category: PII
+    risk_level: L2
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - telecommunications
+    labels:
+    - subscriber name
+    - subscriber id
+    - subscriber identity
+  SIM_ID:
+    display_name: SIM or mobile equipment ID
+    description: SIM or mobile equipment ID identified by document labels or keywords.
+    category: NET
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - telecommunications
+    labels:
+    - sim card number
+    - sim identifier
+    - iccid
+    - imei
+    - imsi
+  CALL_RECORD:
+    display_name: Call and communication records
+    description: Call and communication records identified by document labels or keywords.
+    category: COM
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - telecommunications
+    labels:
+    - call detail record
+    - cdr
+    - subscriber billing
+    - communication log
+    review_required: true
+  GPS:
+    display_name: GPS or location information
+    description: GPS or location information identified by document labels or keywords.
+    category: LOC
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - gps
+    - gps coordinates
+    - location coordinates
+    - latitude
+    - longitude
+  INDUSTRIAL_DESIGN:
+    display_name: Engineering or CAD records
+    description: Engineering or CAD records identified by document labels or keywords.
+    category: IP
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - manufacturing_industrial
+    labels:
+    - engineering drawing
+    - engineering drawings
+    - cad design
+    - cad drawing
+    - quality control report
+    - confidential product specification
+    review_required: true
+  TRAVEL_PERSON:
+    display_name: Passenger or guest name
+    description: Passenger or guest name identified by document labels or keywords.
+    category: PII
+    risk_level: L2
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - travel_hospitality
+    labels:
+    - passenger name
+    - guest name
+    - hotel guest information
+  TRAVEL_RECORD:
+    display_name: Travel or booking records
+    description: Travel or booking records identified by document labels or keywords.
+    category: LOC
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - travel_hospitality
+    labels:
+    - pnr
+    - passenger name record
+    - booking reference
+    - travel itinerary
+    - itinerary
+    - frequent flyer number
+    - ticket number
+  BIOMETRIC_TEMPLATE:
+    display_name: Biometric template or record
+    description: Biometric template or record identified by document labels or keywords.
+    category: BIO
+    risk_level: L4
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - fingerprint
+    - facial template
+    - iris scan
+    - retina scan
+    - voiceprint
+    - hand geometry
+    - biometric template
+    - biometric data
+    review_required: true
+  IDENTITY_DOCUMENT:
+    display_name: Identity document reference
+    description: Identity document reference identified by document labels or keywords.
+    category: BIO
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - identity verification document
+    - identity card
+    - identity proof
+    review_required: true
+  MEDIA_SOURCE:
+    display_name: Confidential source or whistleblower
+    description: Confidential source or whistleblower identified by document labels or keywords.
+    category: COM
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - media_journalism
+    labels:
+    - confidential source
+    - source identity
+    - whistleblower name
+    - whistleblower identity
+    review_required: true
+  MEDIA_RECORD:
+    display_name: Private journalistic material
+    description: Private journalistic material identified by document labels or keywords.
+    category: COM
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - media_journalism
+    labels:
+    - unpublished interview
+    - interview transcript
+    - private communications
+    - investigative report
+    - embargoed information
+    - confidential journalist notes
+    - confidential photograph
+    review_required: true
+  EMAIL:
+    display_name: Email address
+    description: Email address.
+    category: PII
+    risk_level: L2
+    methods:
+    - regex
+    languages:
+    - und
+    patterns:
+    - (?<![\w.+-])[\w.+-]+@[\w-]+(?:\.[\w-]+)*\.[A-Za-z]{2,}(?![\w-])
+    legacy: true
+  PHONE:
+    display_name: Phone number
+    description: Phone number identified by document labels or keywords.
+    category: PII
+    risk_level: L2
+    methods:
+    - context
+    - regex
+    languages:
+    - en
+    labels:
+    - phone
+    - mobile
+    - telephone
+    - phone number
+    - mobile phone number
+    patterns:
+    - (?<![\w.+])(?:\+91[ -]?)?[6-9]\d{9}(?!\w)
+    - (?<!\w)\+\d{1,3}[ .()-]*\d[\d ().-]{6,16}\d(?!\w)
+    validation: phone
+    legacy: true
+  DATE:
+    display_name: Date
+    description: Date.
+    category: PII
+    risk_level: L2
+    methods:
+    - regex
+    languages:
+    - und
+    patterns:
+    - \b(?:\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|\d{1,2}\s+(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{4})\b
+    legacy: true
+  REFERENCE_ID:
+    display_name: Identification reference
+    description: Identification reference.
+    category: PII
+    risk_level: L2
+    methods:
+    - regex
+    languages:
+    - und
+    patterns:
+    - \b[A-Z]{2}\d{6,}\b
+    legacy: true
+  ORGANIZATION:
+    display_name: Organization
+    description: Organization.
+    category: CBI
+    risk_level: L1
+    methods:
+    - ner
+    languages:
+    - en
+    ner:
+    - ORG
+    review_required: true
+    legacy: true
+  PLACE_NAME:
+    display_name: Place name
+    description: Place name.
+    category: LOC
+    risk_level: L1
+    methods:
+    - ner
+    languages:
+    - en
+    ner:
+    - GPE
+    - LOC
+    review_required: true
+    legacy: true
+  JOB_TITLE:
+    display_name: Job title
+    description: Job title identified by document labels or keywords.
+    category: PII
+    risk_level: L1
+    methods:
+    - context
+    languages:
+    - en
+    labels:
+    - job title
+    - role
+    - designation
+    review_required: true
+  CARD_NUMBER:
+    display_name: Payment card number
+    description: Payment card number.
+    category: PCI
+    risk_level: L3
+    methods:
+    - regex
+    languages:
+    - und
+    patterns:
+    - (?<![\d-])\d(?:[ -]?\d){12,18}(?![ -]?\d)
+    validation: luhn
+  IN_AADHAAR_NUMBER:
+    display_name: Aadhaar number
+    description: Aadhaar number.
+    category: GOV
+    risk_level: L3
+    methods:
+    - regex
+    languages:
+    - und
+    profiles:
+    - government_public
+    - banking_finance
+    - healthcare_medical
+    - human_resources
+    - biometrics_identity
+    patterns:
+    - (?<!\d)[2-9]\d{3}[ -]?\d{4}[ -]?\d{4}(?!\d)
+    validation: aadhaar
+    country: IN
+  IN_PAN:
+    display_name: Indian PAN
+    description: Indian PAN.
+    category: GOV
+    risk_level: L3
+    methods:
+    - regex
+    languages:
+    - und
+    patterns:
+    - (?<!\w)[A-Z]{3}[ABCFGHJLPT][A-Z]\d{4}[A-Z](?!\w)
+    country: IN
+  US_SSN:
+    display_name: US Social Security number
+    description: US Social Security number.
+    category: GOV
+    risk_level: L3
+    methods:
+    - regex
+    languages:
+    - und
+    patterns:
+    - (?<!\d)(?!000|666|9\d\d)\d{3}-(?!00)\d{2}-(?!0000)\d{4}(?!\d)
+    country: US
+  IFSC:
+    display_name: IFSC code
+    description: IFSC code.
+    category: FIN
+    risk_level: L3
+    methods:
+    - regex
+    languages:
+    - und
+    profiles:
+    - banking_finance
+    patterns:
+    - \b[A-Z]{4}0[A-Z0-9]{6}\b
+    country: IN
+  SWIFT:
+    display_name: SWIFT or BIC code
+    description: SWIFT or BIC code identified by document labels or keywords.
+    category: FIN
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - banking_finance
+    labels:
+    - swift code
+    - swift
+    - bic code
+    - bic
+    validation: swift
+  IBAN:
+    display_name: International bank account number
+    description: International bank account number identified by document labels or keywords.
+    category: FIN
+    risk_level: L3
+    methods:
+    - context
+    - regex
+    languages:
+    - en
+    profiles:
+    - banking_finance
+    labels:
+    - iban
+    patterns:
+    - '\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]){11,30}\b'
+    validation: iban
+  UPI:
+    display_name: UPI ID
+    description: UPI ID identified by document labels or keywords.
+    category: FIN
+    risk_level: L3
+    methods:
+    - context
+    languages:
+    - en
+    profiles:
+    - banking_finance
+    labels:
+    - upi
+    - upi id
+    - virtual payment address
+    validation: upi
+    country: IN
+  IP_ADDRESS:
+    display_name: IPv4 or IPv6 address
+    description: IPv4 or IPv6 address.
+    category: NET
+    risk_level: L2
+    methods:
+    - regex
+    languages:
+    - und
+    patterns:
+    - (?<![\w.:])(?:\d{1,3}\.){3}\d{1,3}(?![\w.:])
+    - (?<![\w:])(?:[A-Fa-f0-9]{0,4}:){2,7}[A-Fa-f0-9]{0,4}(?![\w:])
+    validation: ip
+  MAC_ADDRESS:
+    display_name: MAC address
+    description: MAC address.
+    category: NET
+    risk_level: L2
+    methods:
+    - regex
+    languages:
+    - und
+    patterns:
+    - (?<![\w:-])(?:[0-9a-fA-F]{2}[:-]){5}[0-9a-fA-F]{2}(?![\w:-])
+  DATABASE_URL:
+    display_name: Database connection string
+    description: Database connection string.
+    category: AUTH
+    risk_level: L4
+    methods:
+    - regex
+    languages:
+    - und
+    patterns:
+    - (?i)\b(?:postgres(?:ql)?|mysql|mongodb(?:\+srv)?|redis|mssql)://[^\s<>\"']+
+  PEM_PRIVATE_KEY:
+    display_name: Private key block
+    description: Private key block.
+    category: AUTH
+    risk_level: L4
+    methods:
+    - regex
+    languages:
+    - und
+    patterns:
+    - '-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY-----[\s\S]+?-----END (?:[A-Z0-9]+ )*PRIVATE KEY-----'
+  KNOWN_API_SECRET:
+    display_name: Structured API credential
+    description: Structured API credential.
+    category: AUTH
+    risk_level: L4
+    methods:
+    - regex
+    languages:
+    - und
+    patterns:
+    - \b(?:AKIA|ASIA)[0-9A-Z]{16}\b
+    - \bgh[pousr]_[A-Za-z0-9]{25,}\b
+    - \bxox[baprs]-[A-Za-z0-9-]{10,}\b
+    - \beyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\b
+  CLASSIFICATION_MARKING:
+    display_name: Classification marking
+    description: Classification marking identified by document labels or keywords.
+    category: CLS
+    risk_level: L4
+    methods:
+    - dictionary
+    languages:
+    - en
+    keywords:
+    - top secret
+    - strictly confidential
+    - secret//
+    - classified information
+    - restricted distribution
+    - for official use only
+    review_required: true
+  DOCUMENT_METADATA:
+    display_name: Document properties and XMP
+    description: Document properties and XMP.
+    category: META
+    risk_level: L2
+    methods:
+    - metadata
+    languages:
+    - und
+    metadata: true
+    review_required: true
+  PDF_ATTACHMENTS:
+    display_name: Embedded attachments
+    description: Removes document-level attachments as whole files. Their contents are not opened.
+    category: META
+    risk_level: L3
+    methods: [structure]
+    languages: [und]
+  PDF_ANNOTATIONS:
+    display_name: Annotations and comments
+    description: Removes standard page annotations and comments. Interactive form fields are separate.
+    category: META
+    risk_level: L2
+    methods: [structure]
+    languages: [und]
+  PDF_LINKS:
+    display_name: Hyperlink destinations
+    description: Removes interactive page links and their destinations.
+    category: META
+    risk_level: L2
+    methods: [structure]
+    languages: [und]
+  PDF_BOOKMARKS:
+    display_name: Bookmarks and outline
+    description: Removes the document outline and its destinations.
+    category: META
+    risk_level: L2
+    methods: [structure]
+    languages: [und]
+  PDF_THUMBNAILS:
+    display_name: Embedded page thumbnails
+    description: Removes stored page thumbnails. Viewers can regenerate them from the exported pages.
+    category: META
+    risk_level: L2
+    methods: [structure]
+    languages: [und]

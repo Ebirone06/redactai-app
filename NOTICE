@@ -1,0 +1,10 @@
+RedactAI
+Project owner: Ebirone06
+
+The integrated RedactAI application is licensed under GNU AGPL v3.0 only.
+Third-party materials retain their own terms and copyright notices.
+Any Apache-2.0 grants made for earlier RedactAI snapshots are unaffected.
+The earlier Apache license text is retained in licenses/Apache-2.0.txt.
+
+Geist and Geist Mono are bundled under the SIL Open Font License 1.1.
+Their upstream copyright and license notice is in web/fonts/OFL-Geist.txt.

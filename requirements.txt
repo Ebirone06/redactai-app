@@ -1,0 +1,12 @@
+fastapi>=0.115,<1
+uvicorn>=0.34,<1
+python-multipart>=0.0.20,<1
+pymupdf-lite==2.2
+spacy==3.7.5
+regex==2024.5.15
+PyYAML==6.0.1
+rapidfuzz==3.9.4
+dearpygui==1.11.1
+sqlalchemy==2.0.31
+pytest==9.0.3
+httpx>=0.28,<1

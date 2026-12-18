@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Review Detected Entities · RedactAI</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css?v=workspace">
+    <script src="js/review.js?v=workspace" defer></script>
+</head>
+<body>
+<header>
+    <a class="logo" href="index.html?v=workspace"><span class="brand-mark" aria-hidden="true"></span>RedactAI</a>
+    <nav aria-label="Workflow"><a href="index.html?v=workspace"><i>01</i> Workspace</a><a href="#review-heading" aria-current="step"><i>02</i> Review &amp; redact</a><a href="#export-heading"><i>03</i> Export</a></nav>
+    <span class="local-tag"><i></i> Local workspace</span>
+</header>
+<main class="workspace review">
+    <section class="review-intro" aria-labelledby="review-heading">
+        <p class="eyebrow">02 / DOCUMENT REVIEW</p>
+        <h1 id="review-heading">Review Detected Entities</h1>
+        <p id="documentName"></p>
+        <details id="warnings" class="warnings" hidden>
+            <summary>Scan warnings <span id="warningCount"></span></summary>
+            <ul id="warningList"></ul>
+        </details>
+    </section>
+    <div class="review-layout">
+    <aside class="panel page-sidebar" aria-label="Page navigation" id="pageSidebar" hidden>
+        <h2>Pages</h2>
+        <div id="pageThumbnails"></div>
+        <div class="toolbar page-arrows"><button class="secondary" id="prevPage" aria-label="Previous page">←</button><button class="secondary" id="nextPage" aria-label="Next page">→</button></div>
+    </aside>
+    <section class="panel detections" aria-labelledby="detections-heading">
+        <h2 id="detections-heading">Detections</h2>
+        <div class="stats toolbar" role="status">
+            <div>Total <strong id="total">0</strong></div>
+            <div>Accepted <strong id="approved">0</strong></div>
+            <div>Rejected <strong id="rejected">0</strong></div>
+            <div>Pending <strong id="pending">0</strong></div>
+        </div>
+        <div class="toolbar">
+            <label>Category <select id="categoryFilter"><option value="">All categories</option></select></label>
+            <label>Sector <select id="sectorFilter"><option value="">All sectors</option></select></label>
+            <label>Risk <select id="riskFilter"><option value="">All levels</option></select></label>
+            <button class="secondary" id="acceptAll">Accept visible</button>
+            <button class="secondary" id="rejectAll">Reject visible</button>
+        </div>
+        <div class="table-scroll" tabindex="0" aria-label="Detections">
+            <table id="entityTable" role="table">
+                <thead role="rowgroup"><tr role="row">
+                    <th scope="col">Detection</th><th scope="col">Category and sector</th>
+                    <th scope="col">Risk and confidence</th><th scope="col">Location</th>
+                    <th scope="col">Review</th><th scope="col">Export status</th>
+                </tr></thead>
+                <tbody role="rowgroup"></tbody>
+            </table>
+        </div>
+    </section>
+    <section class="panel" id="pagePanel" aria-labelledby="page-heading" hidden>
+        <h2 id="page-heading">Page preview</h2>
+        <div class="toolbar">
+            <label>Page <input id="pageNumber" type="number" min="1" value="1"></label>
+            <button class="secondary" id="showPage">Go to page</button>
+            <button class="secondary" id="addRegion">Add manual redaction</button>
+            <label>Zoom <select id="previewZoom">
+                <option value="page">Fit page</option><option value="width">Fit width</option>
+                <option value="100">100%</option><option value="150">150%</option><option value="200">200%</option>
+            </select></label>
+        </div>
+        <p id="previewStatus" role="status"></p>
+        <div class="preview-scroll" id="previewScroll" tabindex="0" aria-label="Scrollable PDF preview"><div id="previewCanvas">
+            <img id="previewImage" alt="Original PDF page">
+            <div id="previewBoxes" aria-hidden="true"></div>
+        </div></div>
+        <form id="coordinateForm" class="toolbar" hidden>
+            <label>Left <input type="number" step="any" required></label>
+            <label>Top <input type="number" step="any" required></label>
+            <label>Right <input type="number" step="any" required></label>
+            <label>Bottom <input type="number" step="any" required></label>
+            <button>Apply area</button>
+            <button type="button" class="secondary" id="cancelRegion">Cancel</button>
+        </form>
+        <ol id="manualRegions"></ol>
+    </section>
+    </div>
+    <section class="panel export-panel" aria-labelledby="export-heading">
+        <p class="eyebrow">03 / VERIFIED OUTPUT</p>
+        <h2 id="export-heading">Export</h2>
+        <div class="toolbar">
+            <button id="exportPdf" disabled>Verify and prepare PDF</button>
+            <a id="downloadPdf" class="button-link" hidden>Download redacted PDF</a>
+            <a id="downloadAudit" class="button-link secondary" hidden>Download audit report</a>
+            <button class="secondary" id="discard" disabled>Clear this document</button>
+        </div>
+        <p id="exportStatus" role="status"></p>
+        <ul id="verification"></ul>
+    </section>
+</main>
+</body>
+</html>

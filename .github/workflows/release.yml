@@ -1,0 +1,55 @@
+name: Validate Linux source distribution
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Create a draft release for the tag selected above
+        type: boolean
+        default: false
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - run: python packaging/build_source.py
+      - name: Verify and unpack the candidate
+        run: |
+          cd dist
+          sha256sum -c redactai-linux-source.zip.sha256
+          unzip -q redactai-linux-source.zip -d smoke
+      - run: python installation/setup.py --with-model
+        working-directory: dist/smoke/RedactAI
+      - run: .venv/bin/python -m pytest -q
+        working-directory: dist/smoke/RedactAI
+      - run: .venv/bin/python installation/smoke.py
+        working-directory: dist/smoke/RedactAI
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: redactai-linux-source
+          path: |
+            dist/redactai-linux-source.zip
+            dist/redactai-linux-source.zip.sha256
+  release:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && startsWith(github.ref, 'refs/tags/')
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: redactai-linux-source
+      - name: Draft release for review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "$RELEASE_TAG" redactai-linux-source.zip redactai-linux-source.zip.sha256 --repo "$GITHUB_REPOSITORY" --verify-tag --draft --generate-notes

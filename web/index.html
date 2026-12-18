@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Secure Document Redaction · RedactAI</title>
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/style.css?v=workspace">
+    <script src="js/upload.js?v=workspace" defer></script>
+</head>
+<body>
+<header>
+    <a class="logo" href="index.html?v=workspace"><span class="brand-mark" aria-hidden="true"></span>RedactAI</a>
+    <nav aria-label="Workflow"><span aria-current="step"><i>01</i> Workspace</span><span><i>02</i> Review &amp; redact</span><span><i>03</i> Export</span></nav>
+    <span class="local-tag"><i></i> Local workspace</span>
+</header>
+<main class="workspace upload-workspace">
+    <section class="hero">
+        <p class="eyebrow">01 / DOCUMENT WORKSPACE</p>
+        <h1>Prepare your documents.</h1>
+        <p>Choose a PDF and set the scope of your sensitive data scan.</p>
+    </section>
+    <div class="upload-layout">
+    <section class="panel upload-panel" aria-labelledby="file-heading">
+        <h2 id="file-heading">PDF documents</h2>
+        <div class="upload-box" id="dropZone">
+            <span class="upload-glyph" aria-hidden="true">⇧</span>
+            <label for="pdfUpload">Drop PDFs here or choose files</label>
+            <span class="muted">Up to 32 MiB per file</span>
+            <input type="file" id="pdfUpload" accept=".pdf,application/pdf" multiple>
+        </div>
+        <ul id="fileSummary" class="file-summary" aria-label="Selected PDFs"></ul>
+        <div class="scan-actions">
+            <div class="toolbar">
+                <button id="scan" type="button" disabled>Scan documents <span aria-hidden="true">↗</span></button>
+                <button id="stop" class="secondary" type="button" hidden>Cancel scan</button>
+            </div>
+            <p role="status" id="scanStatus"></p>
+            <progress id="progress" aria-label="Batch scan progress" hidden></progress>
+            <progress id="pageProgress" aria-label="Current PDF scan progress" hidden></progress>
+            <ul id="jobs" class="result-list"></ul>
+        </div>
+    </section>
+    <section class="panel" aria-labelledby="category-heading">
+        <div class="section-heading">
+            <h2 id="category-heading">Sensitive Data Categories</h2>
+            <span id="selectionCount" role="status"></span>
+        </div>
+        <nav class="tabs" aria-label="Category views">
+            <button type="button" data-view="all" aria-pressed="true">All Categories</button>
+            <button type="button" data-view="profiles" aria-pressed="false">Industry Profiles</button>
+            <button type="button" data-view="universal" aria-pressed="false">Universal Categories</button>
+            <button type="button" data-view="custom" aria-pressed="false">Custom Categories</button>
+        </nav>
+        <div class="toolbar">
+            <label>Search categories <input id="categorySearch" type="search"></label>
+            <label>Show risk <select id="riskView">
+                <option value="">All levels</option><option>L4</option><option>L3</option><option>L2</option><option>L1</option>
+            </select></label>
+            <button type="button" id="selectAll" class="secondary">Select all</button>
+            <button type="button" id="deselectAll" class="secondary">Deselect all</button>
+        </div>
+        <div id="categoryView"></div>
+        <form id="customRule" class="toolbar" hidden>
+            <label>Name <input id="ruleName" maxlength="80" required></label>
+            <label>Category <select id="ruleCategory"></select></label>
+            <label>Risk <select id="ruleRisk"><option>L2</option><option>L1</option><option>L3</option><option>L4</option></select></label>
+            <label>Method <select id="ruleMethod"><option value="keyword">Keyword</option><option value="regex">Regex</option></select></label>
+            <label>Pattern <input id="rulePattern" maxlength="240" required></label>
+            <button type="submit">Add rule</button>
+        </form>
+        <details class="settings">
+            <summary>Detection and saved profiles</summary>
+            <div class="toolbar">
+                <label>Minimum confidence <input id="confidence" type="number" min="0" max="100" value="55">%</label>
+                <label>Country rules <select id="country"><option value="">All countries</option><option value="IN">India + general</option><option value="US">United States + general</option></select></label>
+                <label class="check"><input id="ocr" type="checkbox"> Scan images with local English OCR</label>
+                <span id="ocrStatus" class="muted"></span>
+            </div>
+            <fieldset id="riskSettings">
+                <legend>Include sensitivity levels in scan</legend>
+                <div class="toolbar">
+                    <label class="check"><input type="checkbox" value="L4" checked> L4 Critical</label>
+                    <label class="check"><input type="checkbox" value="L3" checked> L3 High</label>
+                    <label class="check"><input type="checkbox" value="L2" checked> L2 Moderate</label>
+                    <label class="check"><input type="checkbox" value="L1" checked> L1 Low</label>
+                </div>
+            </fieldset>
+            <div class="toolbar">
+                <label>Profile name <input id="profileName" maxlength="80"></label>
+                <button type="button" id="saveProfile" class="secondary">Save profile</button>
+                <label>Saved profiles <select id="savedProfiles"><option value="">Choose a profile</option></select></label>
+                <button type="button" id="exportProfile" class="secondary">Export</button>
+                <button type="button" id="importProfile" class="secondary">Import</button>
+                <input type="file" id="profileFile" accept=".json,application/json" hidden>
+                <button type="button" id="reset" class="secondary">Reset defaults</button>
+            </div>
+            <p id="profileStatus" role="status"></p>
+        </details>
+    </section>
+    </div>
+</main>
+</body>
+</html>
