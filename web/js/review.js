@@ -16,13 +16,21 @@ let pageIndex = 0;
 let pageGeometry, pageUrl, activeHit, drawing, dragStart;
 let previewRequest = 0;
 let exported = false;
+let reviewRevision;
+let reviewVersion = 0;
+let savedVersion = -1;
+let syncing = null;
+let verifying = false;
+let conflict = false;
 
 async function json(url, options) {
     const response = await fetch(url, options);
     const result = await response.json();
     if (!response.ok) {
         const error = Error(typeof result.detail === "string" ? result.detail : "The request could not be completed.");
+        error.status = response.status;
         error.verification = result.verification;
+        error.record = result.verification_record;
         throw error;
     }
     return result;
@@ -38,10 +46,72 @@ function visibleHits() {
 
 function invalidateExport() {
     exported = false;
-    get("downloadPdf").hidden = true;
-    get("downloadAudit").hidden = true;
+    for (const id of ["downloadPdf", "downloadAudit"]) {
+        get(id).hidden = true;
+        get(id).removeAttribute("href");
+    }
     get("verification").replaceChildren();
     get("exportStatus").textContent = "";
+}
+
+function reviewSelection() {
+    return {
+        decisions: hits.map((hit) => ({id: hit.id, status: states.get(hit.id) || "pending", region: edits.get(hit.id) ?? null})),
+        manual: manual.slice(),
+    };
+}
+
+async function saveReview() {
+    while (savedVersion !== reviewVersion) {
+        const version = reviewVersion;
+        const body = JSON.stringify(reviewSelection());
+        let result;
+        try {
+            result = await json("/review" + query, {
+                method: "PUT",
+                headers: {"Content-Type": "application/json", "X-Review-Revision": reviewRevision},
+                body,
+            });
+        } catch (error) {
+            if (error.status === 409 || error.status === undefined) {
+                const current = await json("/review" + query).catch(() => null);
+                if (current && JSON.stringify(current.selection) === body) result = current;
+            }
+            if (!result) {
+                conflict = error.status === 409;
+                get("exportStatus").textContent = conflict
+                    ? "Another tab changed this document. Your edits are still here. Reopen the document to review the saved revision."
+                    : "Changes could not be synchronized. Select Verify and prepare PDF to retry.";
+                return false;
+            }
+        }
+        reviewRevision = result.revision;
+        savedVersion = version;
+    }
+    get("exportStatus").textContent = "Document modified. Verification required.";
+    return true;
+}
+
+function synchronizeReview() {
+    if (conflict) return Promise.resolve(false);
+    get("exportStatus").textContent = "Synchronizing changes…";
+    if (syncing) return syncing;
+    syncing = saveReview().finally(() => {
+        syncing = null;
+        counts();
+    });
+    counts();
+    return syncing;
+}
+
+function reviewChanged() {
+    ++reviewVersion;
+    invalidateExport();
+    if (conflict) {
+        get("exportStatus").textContent = "Another tab changed this document. Your edits are still here. Reopen the document to review the saved revision.";
+        return;
+    }
+    void synchronizeReview();
 }
 
 function counts() {
@@ -51,7 +121,7 @@ function counts() {
     get("approved").textContent = accepted + manual.length;
     get("rejected").textContent = rejected;
     get("pending").textContent = hits.length - accepted - rejected;
-    get("exportPdf").disabled = hits.length !== accepted + rejected;
+    get("exportPdf").disabled = hits.length !== accepted + rejected || verifying || !!syncing || conflict;
 }
 
 function renderHits() {
@@ -87,7 +157,7 @@ function renderHits() {
             status.value === "rejected" ? "Excluded" : "Awaiting export");
         status.addEventListener("change", () => {
             states.set(hit.id, status.value);
-            invalidateExport();
+            reviewChanged();
             tbody.querySelectorAll(".export-cell").forEach((cell) => {
                 cell.textContent = states.get(+cell.dataset.id) === "rejected" ? "Excluded" : "Awaiting export";
             });
@@ -109,8 +179,10 @@ function renderHits() {
 }
 
 function bulk(status) {
-    for (const hit of visibleHits()) states.set(hit.id, status);
-    invalidateExport();
+    const changed = visibleHits().filter((hit) => states.get(hit.id) !== status);
+    if (!changed.length) return;
+    for (const hit of changed) states.set(hit.id, status);
+    reviewChanged();
     renderHits();
 }
 
@@ -265,7 +337,7 @@ function saveRegion(box) {
     if (drawing.id === null) manual.push(region);
     else edits.set(drawing.id, region);
     cancelDrawing();
-    invalidateExport();
+    reviewChanged();
     get("previewStatus").textContent = "Redaction area saved.";
     renderManual();
     renderHits();
@@ -280,7 +352,7 @@ function renderManual() {
         remove.className = "secondary";
         remove.addEventListener("click", () => {
             manual.splice(index, 1);
-            invalidateExport();
+            reviewChanged();
             renderManual();
             drawMarks();
             counts();
@@ -295,33 +367,58 @@ function renderVerification(verification) {
 }
 
 async function downloadPDF() {
+    if (verifying || conflict) return;
     const signatureWarning = documentInfo.warnings.find((warning) => warning.includes("invalidate existing signatures"));
     if (signatureWarning && !window.confirm(signatureWarning + " Continue with export?")) return;
-    invalidateExport();
-    get("exportPdf").disabled = true;
-    get("exportStatus").textContent = "Applying redactions and checking the export…";
-    const decisions = hits.map((hit) => ({id: hit.id, status: states.get(hit.id) || "pending", region: edits.get(hit.id)}));
+    const version = reviewVersion;
+    verifying = true;
+    counts();
     try {
+        if (savedVersion !== version && !await synchronizeReview()) return;
+        if (version !== reviewVersion) return;
+        const revision = reviewRevision;
+        invalidateExport();
+        get("exportStatus").textContent = "Applying redactions and checking the export…";
         const result = await json("/redact" + query, {
-            method: "POST", headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({decisions, manual}),
+            method: "POST", headers: {"Content-Type": "application/json", "X-Review-Revision": revision},
+            body: JSON.stringify(reviewSelection()),
         });
+        if (version !== reviewVersion || revision !== reviewRevision) return;
+        const record = result.verification_record;
+        const current = await json("/verification" + query);
+        if (version !== reviewVersion || revision !== reviewRevision) return;
+        if (record.document_revision !== revision || current.document_revision !== revision
+                || record.verification_id !== current.verification_id || !current.download_authorized) {
+            throw Error("The current review has no verified export.");
+        }
+        const reference = query + "&revision=" + encodeURIComponent(revision)
+            + "&attempt=" + encodeURIComponent(record.verification_id);
         exported = true;
-        get("downloadPdf").href = "/download" + query;
-        get("downloadAudit").href = "/audit" + query;
+        get("downloadPdf").href = "/download" + reference;
+        get("downloadAudit").href = "/audit" + reference;
         get("downloadPdf").hidden = false;
         get("downloadAudit").hidden = false;
         get("exportStatus").textContent = "Export is ready. Review the verification results below.";
         renderVerification(result.verification);
     } catch (error) {
-        get("exportStatus").textContent = error.verification ? "Verification failed. Review the findings." : error.message;
-        if (error.verification) {
+        if (version !== reviewVersion) return;
+        if (error.status === 409 && !error.record) {
+            get("exportStatus").textContent = error.message;
+        } else if (error.verification) {
+            get("exportStatus").textContent = "Verification failed. Review the findings.";
             renderVerification(error.verification);
-            get("downloadAudit").href = "/audit" + query;
-            get("downloadAudit").hidden = false;
+            if (error.record?.document_revision === reviewRevision) {
+                get("downloadAudit").href = "/audit" + query + "&revision=" + encodeURIComponent(reviewRevision)
+                    + "&attempt=" + encodeURIComponent(error.record.verification_id);
+                get("downloadAudit").hidden = false;
+            }
+        } else {
+            get("exportStatus").textContent = error.message;
         }
+    } finally {
+        verifying = false;
+        renderHits();
     }
-    renderHits();
 }
 
 async function initialize() {
@@ -329,6 +426,8 @@ async function initialize() {
     [catalog, documentInfo, hits] = await Promise.all([
         json("/registry"), json("/document" + query), json("/entities" + query),
     ]);
+    const review = await json("/review" + query);
+    reviewRevision = review.revision;
     get("documentName").textContent = documentInfo.name + " · " + documentInfo.pages + " pages";
     if (documentInfo.warnings.length) {
         get("warnings").hidden = false;
@@ -348,7 +447,17 @@ async function initialize() {
         for (const [id, count] of counts) get(control).add(new Option(render(id) + " (" + count + ")", id));
         get(control).addEventListener("change", renderHits);
     }
-    for (const hit of hits) if (hit.suggested) states.set(hit.id, "accepted");
+    if (review.selection) {
+        for (const item of review.selection.decisions) {
+            states.set(item.id, item.status);
+            if (item.region) edits.set(item.id, item.region);
+        }
+        manual.push(...review.selection.manual);
+        savedVersion = reviewVersion;
+        renderManual();
+    } else {
+        for (const hit of hits) if (hit.suggested) states.set(hit.id, "accepted");
+    }
     get("acceptAll").addEventListener("click", () => bulk("accepted"));
     get("rejectAll").addEventListener("click", () => bulk("rejected"));
     get("pagePanel").hidden = false;
@@ -392,7 +501,9 @@ async function initialize() {
     get("exportPdf").addEventListener("click", downloadPDF);
     get("discard").disabled = false;
     get("discard").addEventListener("click", async () => {
-        const response = await fetch("/document" + query, {method: "DELETE"});
+        const response = await fetch("/document" + query, {
+            method: "DELETE", headers: {"X-Review-Revision": reviewRevision},
+        });
         if (response.ok) window.location.assign("/web/index.html?v=workspace");
         else get("exportStatus").textContent = "Could not clear this document.";
     });

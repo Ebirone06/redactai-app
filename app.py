@@ -3,6 +3,8 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from functools import partial
+from hashlib import sha256
+from math import isfinite
 from dataclasses import dataclass, field
 from pathlib import PurePath
 from secrets import token_urlsafe
@@ -48,6 +50,8 @@ MAX_PAGES = 500
 MAX_JOB_BYTES = 192 * 1024 * 1024
 JOB_TTL = 30 * 60
 MAX_JOBS = 32
+MAX_REVIEW_BYTES = 2 * 1024 * 1024
+REVIEW_REVISION_HEADER = "X-Review-Revision"
 NO_STORE = {"Cache-Control": "no-store", "X-Content-Type-Options": "nosniff"}
 
 
@@ -68,6 +72,9 @@ class DocumentJob:
     output: bytes | None = None
     audit: dict | None = None
     exporting: bool = False
+    revision: str = field(default_factory=lambda: token_urlsafe(18))
+    review: bytes | None = None
+    export_attempt: str | None = None
 
 
 @dataclass
@@ -104,18 +111,22 @@ class ReviewChoices(BaseModel):
     manual: list[Region] = Field(default_factory=list, max_length=1000)
 
 
+def job_bytes(job):
+    return len(job.source) + len(job.output or b"") + len(job.review or b"")
+
+
 def prune_jobs(keep=None):
     now = monotonic()
     for job_id, job in list(jobs.items()):
         if now - job.touched > JOB_TTL and job_id != keep:
             del jobs[job_id]
-    size = sum(len(job.source) + len(job.output or b"") for job in jobs.values())
+    size = sum(job_bytes(job) for job in jobs.values())
     while len(jobs) > MAX_JOBS or size > MAX_JOB_BYTES:
         job_id = next((key for key in jobs if key != keep), None)
         if job_id is None:
             break
         job = jobs.pop(job_id)
-        size -= len(job.source) + len(job.output or b"")
+        size -= job_bytes(job)
 
 
 def get_job(request, job_id):
@@ -301,6 +312,66 @@ async def describe_document(request: Request, job_id: str):
     }, headers=NO_STORE)
 
 
+def require_review_revision(request, job, *, required=False):
+    revision = request.headers.get(REVIEW_REVISION_HEADER)
+    if (required or job.review is not None or revision is not None) and revision != job.revision:
+        raise HTTPException(409, "The document review changed. Review the latest revision.")
+
+
+def review_snapshot(job):
+    selection = ReviewChoices.model_validate_json(job.review).model_dump(mode="json") if job.review else None
+    return JSONResponse({"revision": job.revision, "selection": selection}, headers=NO_STORE)
+
+
+@app.get("/review")
+async def read_review(request: Request, job_id: str):
+    return review_snapshot(get_job(request, job_id))
+
+
+@app.put("/review")
+async def update_review(request: Request, job_id: str):
+    check_origin(request)
+    require_review_revision(request, get_job(request, job_id), required=True)
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > MAX_REVIEW_BYTES:
+            raise HTTPException(413, "Document review is too large")
+        body.extend(chunk)
+    try:
+        selection = ReviewChoices.model_validate_json(body)
+    except ValidationError:
+        raise HTTPException(422, "Invalid document review") from None
+
+    # The body read may have yielded to another update or verification.
+    job = get_job(request, job_id)
+    require_review_revision(request, job, required=True)
+    decisions = {item.id: item for item in selection.decisions}
+    if len(decisions) != len(selection.decisions) or any(index >= len(job.hits) for index in decisions):
+        raise HTTPException(422, "Review choices contain invalid detection IDs")
+    regions = [*selection.manual]
+    for index, item in decisions.items():
+        if item.region is not None:
+            if job.hits[index]["target"] != "region":
+                raise HTTPException(422, "Only page regions can be edited")
+            regions.append(item.region)
+    for item in regions:
+        left, top, right, bottom = item.box
+        if (item.page >= job.pages or not all(isfinite(value) for value in item.box)
+                or left >= right or top >= bottom):
+            raise HTTPException(422, "Review choices contain invalid regions")
+    review = selection.model_dump_json().encode()
+    if len(review) > MAX_REVIEW_BYTES:
+        raise HTTPException(413, "Document review is too large")
+    if job.review != review:
+        job.review = review
+        job.revision = token_urlsafe(18)
+        job.export_attempt = None
+        job.output = None
+        job.audit = None
+        prune_jobs(keep=job.id)
+    return JSONResponse({"revision": job.revision}, headers=NO_STORE)
+
+
 @app.get("/preview")
 async def preview(request: Request, job_id: str, page: int):
     job = get_job(request, job_id)
@@ -350,8 +421,18 @@ def manual_hit(doc, region):
 async def redact(request: Request, selected: ReviewChoices | list[bool] = Body(...), job_id: str | None = None):
     check_origin(request)
     job = get_job(request, job_id)
+    require_review_revision(request, job)
     if job.exporting:
         raise HTTPException(409, "An export is already in progress")
+    if job.review is not None:
+        if not isinstance(selected, ReviewChoices) or selected.model_dump_json().encode() != job.review:
+            raise HTTPException(409, "Save the current review before requesting verification.")
+    else:
+        # Existing API clients can still submit a complete review in one request.
+        job.revision = token_urlsafe(18)
+
+    revision = job.revision
+    attempt = job.export_attempt = token_urlsafe(18)
     job.output = None
     job.audit = None
     job.exporting = True
@@ -359,13 +440,19 @@ async def redact(request: Request, selected: ReviewChoices | list[bool] = Body(.
         output, report = await run_pdf_task(perform_export, job, selected)
     finally:
         job.exporting = False
-    job.audit = report
+    if jobs.get(job.id) is not job or job.revision != revision or job.export_attempt != attempt:
+        raise HTTPException(409, "The document review changed during verification.")
+
     verification = report["verification"]
-    if not verification["passed"]:
-        return JSONResponse({"status": "verification_failed", "verification": verification}, status_code=422, headers=NO_STORE)
-    job.output = output
-    prune_jobs(keep=job.id)
-    return JSONResponse({"status": "redacted", "verification": verification}, headers=NO_STORE)
+    job.audit = report
+    if verification["passed"]:
+        job.output = output
+        prune_jobs(keep=job.id)
+    return JSONResponse({
+        "status": "redacted" if verification["passed"] else "verification_failed",
+        "verification": verification,
+        "verification_record": export_status(job),
+    }, status_code=200 if verification["passed"] else 422, headers=NO_STORE)
 
 
 def perform_export(job, selected):
@@ -407,22 +494,62 @@ def perform_export(job, selected):
     return output, audit_report(job, output, accepted, rejected, unresolved, verification)
 
 
+def matches_export_reference(job, revision, attempt):
+    return ((revision is None or revision == job.revision)
+            and (attempt is None or attempt == job.export_attempt))
+
+
+def verified_output(job):
+    data = job.output
+    if (data is None or job.export_attempt is None or job.audit is None
+            or not job.audit["verification"]["passed"]
+            or sha256(data).hexdigest() != job.audit["redacted_sha256"]):
+        return None
+    return data
+
+
+def export_status(job):
+    data = verified_output(job)
+    state = "VERIFIED" if data is not None else "REVIEW_REQUIRED"
+    if job.exporting and job.export_attempt is not None:
+        state = "RUNNING"
+    elif job.audit is not None and not job.audit["verification"]["passed"]:
+        state = "FAILED"
+    return {
+        "state": state,
+        "document_revision": job.revision,
+        "verification_id": job.export_attempt,
+        "artifact_sha256": job.audit["redacted_sha256"] if data is not None else None,
+        "download_authorized": data is not None,
+    }
+
+
+@app.get("/verification")
+async def verification_status(request: Request, job_id: str):
+    return JSONResponse(export_status(get_job(request, job_id)), headers=NO_STORE)
+
+
 @app.get("/download")
-async def download(request: Request, job_id: str | None = None):
+async def download(request: Request, job_id: str | None = None,
+                   revision: str | None = None, attempt: str | None = None):
     job = get_job(request, job_id)
-    if job.output is None:
+    data = verified_output(job) if matches_export_reference(job, revision, attempt) else None
+    if data is None:
         raise HTTPException(404, "No verified redacted PDF is available")
-    return Response(job.output, media_type="application/pdf", headers={
+    return Response(data, media_type="application/pdf", headers={
         **NO_STORE, "Content-Disposition": 'attachment; filename="redacted.pdf"',
     })
 
 
 @app.get("/audit")
-async def audit(request: Request, job_id: str):
+async def audit(request: Request, job_id: str, revision: str | None = None, attempt: str | None = None):
     job = get_job(request, job_id)
-    if job.audit is None:
+    if not matches_export_reference(job, revision, attempt) or job.audit is None:
         raise HTTPException(404, "No audit report is available")
-    return JSONResponse(job.audit, headers={
+    status = export_status(job)
+    if job.audit["verification"]["passed"] and not status["download_authorized"]:
+        raise HTTPException(404, "No audit report is available")
+    return JSONResponse({**job.audit, "verification_record": status}, headers={
         **NO_STORE, "Content-Disposition": 'attachment; filename="redaction-audit.json"',
     })
 
@@ -431,5 +558,7 @@ async def audit(request: Request, job_id: str):
 async def delete_document(request: Request, job_id: str):
     check_origin(request)
     job = get_job(request, job_id)
+    if REVIEW_REVISION_HEADER in request.headers:
+        require_review_revision(request, job)
     del jobs[job.id]
     return Response(status_code=204, headers=NO_STORE)
