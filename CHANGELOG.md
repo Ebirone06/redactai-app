@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.1.1 — Export Consistency Security Update
+
+- Invalidate a previous verified PDF and its current audit when a changed review is saved.
+- Synchronize review edits before verifying an export and require fresh verification for the changed review.
+
 ## v0.1.0
 
 - Local-first PDF detection, masked review, manual redaction, and verified export.
